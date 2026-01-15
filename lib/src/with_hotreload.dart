@@ -32,6 +32,9 @@ void withHotreload(
   /// Called every time a hot reload log is recorded.
   FutureOr<void> Function(logging.LogRecord log)? onHotReloadLog,
 
+  /// Paths to exclude from hot reloading.
+  Set<String>? excludedPaths,
+
   /// The log level to use when calling `onHotReloadLog`.
   /// By default logging is turned off.
   logging.Level logLevel = logging.Level.OFF,
@@ -84,9 +87,12 @@ void withHotreload(
   try {
     /// Register the server reload mechanism to the generic HotReloader.
     /// It will throw an error if reloading is not available.
-    await HotReloader.create(onAfterReload: (ctx) {
-      obtainNewServer(serverFactory);
-    });
+    await HotReloader.create(
+      onAfterReload: (ctx) {
+        obtainNewServer(serverFactory);
+      },
+      excludedPaths: excludedPaths,
+    );
 
     /// Hot-reload is available
     await onHotReloadAvailable.call();
